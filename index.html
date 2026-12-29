@@ -18,15 +18,17 @@ const canvas=document.getElementById('stamp');
 const ctx=canvas.getContext('2d');
 const layer=document.createElement('canvas');layer.width=canvas.width;layer.height=canvas.height;
 const ink=layer.getContext('2d');
+const baseInk='#5276b6';
 // A stable ink pattern keeps the preview and download identical.
-const grain=document.createElement('canvas');grain.width=256;grain.height=256;
+const grain=document.createElement('canvas');grain.width=96;grain.height=96;
 const g=grain.getContext('2d');const pixels=g.createImageData(256,256);let seed=173;
 function random(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
-for(let i=0;i<pixels.data.length;i+=4){let r=random();pixels.data[i]=36;pixels.data[i+1]=75;pixels.data[i+2]=166;pixels.data[i+3]=r<.12?75:r<.3?155:235;}
+for(let i=0;i<pixels.data.length;i+=4){let r=random();pixels.data[i]=82;pixels.data[i+1]=118;pixels.data[i+2]=182;pixels.data[i+3]=r<.16?75:r<.34?145:220;}
 g.putImageData(pixels,0,0);const pattern=ink.createPattern(grain,'repeat');
-function draw(){ink.clearRect(0,0,1400,800);ink.save();ink.translate(700,400);ink.rotate(-.035);ink.textAlign='center';ink.textBaseline='middle';ink.fillStyle=pattern;
+function draw(){ink.clearRect(0,0,1400,800);ink.save();ink.translate(700,400);ink.rotate(-.035);ink.textAlign='center';ink.textBaseline='middle';ink.fillStyle=baseInk;
 const ys=[-245,-120,0,120];const sizes=[78,66,62,62];
 fields.forEach((field,i)=>{let size=sizes[i];ink.font=`bold ${size}px Georgia, serif`;while(ink.measureText(field.value).width>1160&&size>18){size--;ink.font=`bold ${size}px Georgia, serif`;}ink.fillText(field.value,0,ys[i]);});
+ink.globalCompositeOperation='destination-in';ink.fillStyle=pattern;ink.fillRect(-700,-400,1400,800);ink.globalCompositeOperation='source-over';
 ink.font='bold 42px Georgia, serif';ink.fillText('SPÉCIMEN',0,260);ink.restore();ctx.clearRect(0,0,1400,800);ctx.drawImage(layer,0,0);}
 fields.forEach(el=>el.addEventListener('input',draw));
 document.getElementById('reset').onclick=()=>{fields.forEach((el,i)=>el.value=defaults[i]);draw();document.getElementById('status').textContent='Maquette réinitialisée.'};
