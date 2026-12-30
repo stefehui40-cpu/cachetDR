@@ -9,7 +9,7 @@
 <label for="order">N° d’ordre</label><input id="order" maxlength="40" value="N° 0000">
 <label for="contact">Contact</label><input id="contact" maxlength="50" value="Contact : exemple">
 <div class="actions"><button id="reset" class="secondary" type="button">Réinitialiser</button></div></section>
-<section class="card"><h2>Aperçu</h2><div class="preview"><canvas id="stamp" width="1400" height="800" aria-label="Aperçu de la maquette"></canvas></div><p class="muted"><small>Encre bleue à grain fin. Le marquage SPÉCIMEN est intégré à chaque export.</small></p><div class="actions"><button id="export" type="button">Exporter en PNG</button></div><div id="status" role="status" aria-live="polite"></div></section></main>
+<section class="card"><h2>Aperçu</h2><div class="preview"><canvas id="stamp" width="1400" height="800" aria-label="Aperçu de la maquette"></canvas></div><p class="muted"><small>Encre bleu intense à grain marqué. Le marquage SPÉCIMEN est intégré à chaque export.</small></p><div class="actions"><button id="export" type="button">Exporter en PNG</button></div><div id="status" role="status" aria-live="polite"></div></section></main>
 <script>
 const ids=['name','specialty','order','contact'];
 const fields=ids.map(id=>document.getElementById(id));
@@ -18,18 +18,31 @@ const canvas=document.getElementById('stamp');
 const ctx=canvas.getContext('2d');
 const layer=document.createElement('canvas');layer.width=canvas.width;layer.height=canvas.height;
 const ink=layer.getContext('2d');
-const baseInk='#5276b6';
-// A stable ink pattern keeps the preview and download identical.
-const grain=document.createElement('canvas');grain.width=96;grain.height=96;
-const g=grain.getContext('2d');const pixels=g.createImageData(256,256);let seed=173;
+// Deterministic texture shared by preview and export.
+const grain=document.createElement('canvas');grain.width=256;grain.height=256;
+const g=grain.getContext('2d');let seed=173;
 function random(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
-for(let i=0;i<pixels.data.length;i+=4){let r=random();pixels.data[i]=82;pixels.data[i+1]=118;pixels.data[i+2]=182;pixels.data[i+3]=r<.16?75:r<.34?145:220;}
-g.putImageData(pixels,0,0);const pattern=ink.createPattern(grain,'repeat');
-function draw(){ink.clearRect(0,0,1400,800);ink.save();ink.translate(700,400);ink.rotate(-.035);ink.textAlign='center';ink.textBaseline='middle';ink.fillStyle=baseInk;
-const ys=[-245,-120,0,120];const sizes=[78,66,62,62];
-fields.forEach((field,i)=>{let size=sizes[i];ink.font=`bold ${size}px Georgia, serif`;while(ink.measureText(field.value).width>1160&&size>18){size--;ink.font=`bold ${size}px Georgia, serif`;}ink.fillText(field.value,0,ys[i]);});
-ink.globalCompositeOperation='destination-in';ink.fillStyle=pattern;ink.fillRect(-700,-400,1400,800);ink.globalCompositeOperation='source-over';
-ink.font='bold 42px Georgia, serif';ink.fillText('SPÉCIMEN',0,260);ink.restore();ctx.clearRect(0,0,1400,800);ctx.drawImage(layer,0,0);}
+g.fillStyle='#091bbd';g.fillRect(0,0,256,256);
+for(let i=0;i<22000;i++){
+ const x=random()*256,y=random()*256,r=random();
+ g.fillStyle=r<.3?'#020879':r<.62?'#1028ed':r<.86?'#263fe5':'#3c57ed';
+ g.globalAlpha=.55+random()*.4;
+ g.fillRect(x,y,.7+random()*2.5,.7+random()*2.5);
+}
+g.globalAlpha=1;
+const pattern=ink.createPattern(grain,'repeat');
+function draw(){
+ ink.clearRect(0,0,1400,800);ink.save();ink.translate(700,390);ink.rotate(-.045);
+ ink.textAlign='center';ink.textBaseline='middle';ink.fillStyle=pattern;
+ const ys=[-240,-125,-10,105];const sizes=[118,114,110,110];
+ fields.forEach((field,i)=>{
+  let size=sizes[i];ink.font='bold '+size+'px Georgia, serif';
+  while(ink.measureText(field.value).width>1180&&size>18){size--;ink.font='bold '+size+'px Georgia, serif';}
+  ink.lineWidth=1.2;ink.strokeStyle='#071ba9';ink.strokeText(field.value,0,ys[i]);ink.fillText(field.value,0,ys[i]);
+ });
+ ink.font='bold 162px Georgia, serif';ink.fillText('SPÉCIMEN',0,260);
+ ink.restore();ctx.clearRect(0,0,1400,800);ctx.drawImage(layer,0,0);
+}
 fields.forEach(el=>el.addEventListener('input',draw));
 document.getElementById('reset').onclick=()=>{fields.forEach((el,i)=>el.value=defaults[i]);draw();document.getElementById('status').textContent='Maquette réinitialisée.'};
 document.getElementById('export').onclick=()=>{draw();canvas.toBlob(blob=>{if(!blob){document.getElementById('status').textContent='Export impossible.';return;}const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='cachetDR-specimen.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);document.getElementById('status').textContent='Export PNG préparé.';},'image/png');};draw();
