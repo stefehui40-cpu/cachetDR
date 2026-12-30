@@ -35,15 +35,29 @@ const pattern=ink.createPattern(grain,'repeat');
 function draw(){
  ink.clearRect(0,0,1400,800);ink.save();ink.translate(700,390);ink.rotate(-.045);
  ink.textAlign='center';ink.textBaseline='middle';ink.fillStyle=pattern;
- const ys=[-240,-125,-10,105];const sizes=[118,114,110,110];
- fields.forEach((field,i)=>{
-  // Times uses lining numerals on the same baseline and at capital height.
-  const family=i>=2?'"Times New Roman", Times, serif':'Georgia, serif';
-  let size=sizes[i];ink.font='bold '+size+'px '+family;
-  while(ink.measureText(field.value).width>1180&&size>18){size--;ink.font='bold '+size+'px '+family;}
-  ink.lineWidth=1.2;ink.strokeStyle='#071ba9';ink.strokeText(field.value,0,ys[i]);ink.fillText(field.value,0,ys[i]);
+
+ const families=['Georgia, serif','Georgia, serif','"Times New Roman", Times, serif','"Times New Roman", Times, serif'];
+ let sharedSize=114;
+ for(const field of fields.slice(0,2)){
+  ink.font='bold '+sharedSize+'px Georgia, serif';
+  while(ink.measureText(field.value).width>1180&&sharedSize>18){sharedSize--;ink.font='bold '+sharedSize+'px Georgia, serif';}
+ }
+ const rows=fields.map((field,i)=>{
+  let size=i<2?sharedSize:110;let font='bold '+size+'px '+families[i];ink.font=font;
+  while(ink.measureText(field.value).width>1180&&size>18){size--;font='bold '+size+'px '+families[i];ink.font=font;}
+  ink.textBaseline='alphabetic';const m=ink.measureText(field.value||'Hg');
+  return {text:field.value,font,ascent:m.actualBoundingBoxAscent,descent:m.actualBoundingBoxDescent};
  });
- ink.font='bold 162px Georgia, serif';ink.fillText('SPÉCIMEN',0,260);
+ const gap=5;
+ const height=rows.reduce((sum,row)=>sum+row.ascent+row.descent,0)+gap*3;
+ let top=-height/2-65;
+ for(const row of rows){
+  ink.font=row.font;const baseline=top+row.ascent;
+  ink.lineWidth=1.2;ink.strokeStyle='#071ba9';ink.strokeText(row.text,0,baseline);ink.fillText(row.text,0,baseline);
+  top=baseline+row.descent+gap;
+ }
+ ink.font='bold 140px Georgia, serif';ink.fillText('SPÉCIMEN',0,top+140);
+
  ink.restore();ctx.clearRect(0,0,1400,800);ctx.drawImage(layer,0,0);
 }
 fields.forEach(el=>el.addEventListener('input',draw));
