@@ -22,18 +22,15 @@ const ink=layer.getContext('2d');
 const grain=document.createElement('canvas');grain.width=256;grain.height=256;
 const g=grain.getContext('2d');let seed=173;
 function random(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
-g.fillStyle='#091bbd';g.fillRect(0,0,256,256);
-for(let i=0;i<14000;i++){
- const x=random()*256,y=random()*256,r=random();
- g.fillStyle=r<.3?'#01065e':r<.62?'#071ee0':r<.86?'#294afa':'#6580ff';
- g.globalAlpha=.7+random()*.3;
- g.fillRect(x,y,1.2+random()*4.2,1.2+random()*4.2);
+g.fillStyle='#1438bd';g.fillRect(0,0,256,256);
+for(let i=0;i<6500;i++){
+ const x=random()*256,y=random()*256,r=.6+random()*1.8;
+ g.fillStyle='#082094';g.beginPath();g.arc(x+.8,y+1,r,0,Math.PI*2);g.fill();
+ g.fillStyle=random()<.3?'#85b9ff':'#416fe4';g.beginPath();g.arc(x,y,r*.65,0,Math.PI*2);g.fill();
 }
-g.globalAlpha=1;
-for(let i=0;i<900;i++){const x=random()*256,y=random()*256;g.clearRect(x,y,.8+random()*1.8,.8+random()*1.8);}
 const pattern=ink.createPattern(grain,'repeat');
 function draw(){
- ink.clearRect(0,0,1400,800);ink.save();ink.translate(700,390);ink.rotate(-.045);
+ ink.clearRect(0,0,1400,800);ink.save();ink.translate(700,390);ink.rotate(-.06);
  ink.textAlign='center';ink.textBaseline='middle';ink.fillStyle=pattern;
 
  const families=['Georgia, serif','Georgia, serif','"Times New Roman", Times, serif','"Times New Roman", Times, serif'];
@@ -48,12 +45,16 @@ function draw(){
   ink.textBaseline='alphabetic';const m=ink.measureText(field.value||'Hg');
   return {text:field.value,font,ascent:m.actualBoundingBoxAscent,descent:m.actualBoundingBoxDescent};
  });
- const gap=5;
+ const gap=7;
  const height=rows.reduce((sum,row)=>sum+row.ascent+row.descent,0)+gap*3;
  let top=-height/2-65;
  for(const row of rows){
   ink.font=row.font;const baseline=top+row.ascent;
-  ink.lineWidth=1.2;ink.strokeStyle='#071ba9';ink.strokeText(row.text,0,baseline);ink.fillText(row.text,0,baseline);
+  ink.lineJoin='round';
+  ink.lineWidth=7;ink.strokeStyle='#070c91';ink.strokeText(row.text,0,baseline);
+  ink.lineWidth=4;ink.strokeStyle='#254edc';ink.strokeText(row.text,0,baseline);
+  ink.fillStyle=pattern;ink.fillText(row.text,0,baseline);
+  ink.lineWidth=1;ink.strokeStyle='rgba(120,176,255,.65)';ink.strokeText(row.text,-.6,baseline-.8);
   top=baseline+row.descent+gap;
  }
  ink.font='bold 140px Georgia, serif';ink.fillText('SPÉCIMEN',0,top+140);
